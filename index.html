@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>个人记账与消费分析系统</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Kawaii Budget Journal</p>
+          <h1>个人记账与消费<br />分析系统</h1>
+          <p class="subtitle">像整理手账一样记录收支、查看分类和趋势，让每一笔钱都清清爽爽。</p>
+        </div>
+
+        <div class="journal-scene" aria-hidden="true">
+          <span class="paper-note note-main">June<br />Budget</span>
+          <span class="paper-note note-a">coffee<br />¥18</span>
+          <span class="paper-note note-b">salary<br />+¥8200</span>
+          <span class="paper-note note-c">save<br />20%</span>
+          <span class="sparkle sparkle-a"></span>
+          <span class="sparkle sparkle-b"></span>
+          <span class="tape tape-a"></span>
+          <span class="tape tape-b"></span>
+        </div>
+
+        <div class="hero-actions">
+          <button class="button secondary" id="seedBtn" type="button">填充示例</button>
+          <button class="button" id="exportBtn" type="button">导出 CSV</button>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="财务概览">
+        <article class="summary-card income">
+          <span>总收入</span>
+          <strong id="totalIncome">¥0.00</strong>
+        </article>
+        <article class="summary-card expense">
+          <span>总支出</span>
+          <strong id="totalExpense">¥0.00</strong>
+        </article>
+        <article class="summary-card balance">
+          <span>结余</span>
+          <strong id="balance">¥0.00</strong>
+        </article>
+        <article class="summary-card count">
+          <span>记录数</span>
+          <strong id="recordCount">0</strong>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <form class="panel entry-form" id="entryForm">
+          <div class="panel-heading">
+            <h2>新增记录</h2>
+          </div>
+
+          <label>
+            类型
+            <select id="typeInput" required>
+              <option value="expense">支出</option>
+              <option value="income">收入</option>
+            </select>
+          </label>
+
+          <label>
+            分类
+            <select id="categoryInput" required></select>
+          </label>
+
+          <label>
+            金额
+            <input id="amountInput" type="number" min="0.01" step="0.01" placeholder="例如 38.5" required />
+          </label>
+
+          <label>
+            日期
+            <input id="dateInput" type="date" required />
+          </label>
+
+          <label class="full">
+            备注
+            <input id="noteInput" type="text" maxlength="40" placeholder="例如 午餐、兼职收入" />
+          </label>
+
+          <label class="full">
+            心情标签
+            <select id="moodInput">
+              <option value="开心">开心</option>
+              <option value="满足">满足</option>
+              <option value="普通">普通</option>
+              <option value="冲动">冲动</option>
+              <option value="后悔">后悔</option>
+            </select>
+          </label>
+
+          <button class="button full" type="submit">添加记录</button>
+        </form>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>筛选</h2>
+          </div>
+          <div class="filters">
+            <label>
+              月份
+              <input id="monthFilter" type="month" />
+            </label>
+            <label>
+              类型
+              <select id="typeFilter">
+                <option value="all">全部</option>
+                <option value="expense">支出</option>
+                <option value="income">收入</option>
+              </select>
+            </label>
+            <label>
+              分类
+              <select id="categoryFilter">
+                <option value="all">全部分类</option>
+              </select>
+            </label>
+            <label>
+              搜索备注
+              <input id="searchFilter" type="search" placeholder="输入关键词" />
+            </label>
+          </div>
+          <div class="quick-notes" aria-label="记账提示">
+            <span>本月先看大额支出</span>
+            <span>冲动消费记得标心情</span>
+            <span>筛选后可直接导出 CSV</span>
+          </div>
+        </section>
+      </section>
+
+      <section class="life-lab">
+        <article class="panel goal-panel">
+          <div class="panel-heading">
+            <h2>预算与心愿</h2>
+            <span>小目标更容易坚持</span>
+          </div>
+          <div class="goal-form">
+            <label>
+              本月预算
+              <input id="budgetInput" type="number" min="0" step="100" placeholder="例如 3000" />
+            </label>
+            <label>
+              心愿名称
+              <input id="wishNameInput" type="text" maxlength="18" placeholder="例如 新相机" />
+            </label>
+            <label>
+              心愿金额
+              <input id="wishTargetInput" type="number" min="0" step="100" placeholder="例如 5000" />
+            </label>
+            <label>
+              已存金额
+              <input id="wishSavedInput" type="number" min="0" step="100" placeholder="例如 1200" />
+            </label>
+            <button class="button full" id="saveGoalsBtn" type="button">保存目标</button>
+          </div>
+          <div class="progress-list">
+            <div>
+              <div class="progress-head">
+                <span id="budgetText">本月预算未设置</span>
+                <strong id="budgetPercent">0%</strong>
+              </div>
+              <div class="progress-track"><span id="budgetBar"></span></div>
+            </div>
+            <div>
+              <div class="progress-head">
+                <span id="wishText">心愿储蓄未设置</span>
+                <strong id="wishPercent">0%</strong>
+              </div>
+              <div class="progress-track"><span id="wishBar"></span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel insight-panel">
+          <div class="panel-heading">
+            <h2>今日小挑战</h2>
+            <button class="mini-button" id="challengeBtn" type="button">换一个</button>
+          </div>
+          <p class="challenge-card" id="challengeText">今天试着记录每一笔小额消费。</p>
+          <div class="mood-cloud" id="moodCloud" aria-label="本月消费心情气泡"></div>
+          <div class="insight-list" id="insightList"></div>
+        </article>
+      </section>
+
+      <section class="analytics">
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <h2>支出分类占比</h2>
+          </div>
+          <div class="donut-wrap">
+            <div class="donut" id="categoryDonut" aria-label="支出分类占比图"></div>
+            <div class="legend" id="categoryLegend"></div>
+          </div>
+        </article>
+
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <h2>近 6 个月趋势</h2>
+          </div>
+          <div class="bar-chart" id="trendChart" aria-label="近 6 个月收支趋势图"></div>
+        </article>
+      </section>
+
+      <section class="panel records-panel">
+        <div class="panel-heading">
+          <h2>收支明细</h2>
+          <span id="emptyHint">暂无记录</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>类型</th>
+                <th>分类</th>
+                <th>心情</th>
+                <th>备注</th>
+                <th>金额</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
